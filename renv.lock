@@ -1437,20 +1437,20 @@
     },
     "lpapredictr": {
       "Package": "lpapredictr",
-      "Version": "0.1.0",
+      "Version": "0.3.0",
       "Source": "GitHub",
       "RemoteType": "github",
       "RemoteHost": "api.github.com",
       "RemoteUsername": "mglev1n",
       "RemoteRepo": "lpapredictr",
       "RemoteRef": "main",
-      "RemoteSha": "b3374a255c75c1129a326a26539a9a87608ef1b8",
+      "RemoteSha": "98a3558e0d4af9b4c61a0590e149f13e041412e6",
       "Requirements": [
         "Rhtslib",
         "cli",
         "cpp11"
       ],
-      "Hash": "e2495f6b5a1552bd4634ac49abf16bb2"
+      "Hash": "74bb2ab8ab2a5254b4ae2ff77173b314"
     },
     "lubridate": {
       "Package": "lubridate",

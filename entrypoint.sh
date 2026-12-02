@@ -336,6 +336,9 @@ if [[ "$PREPROCESS_ONLY" == "true" ]]; then
 elif [ -f "Results/lpa_validation_report.html" ]; then
     log "Validation report generated successfully."
     log "You can find all results in the Results directory."
+    if [ -f "Predictions/lpa_predictions.csv" ]; then
+        log "Participant-level predictions: ./Predictions/lpa_predictions.csv (not included in the results zip; keep at your site)"
+    fi
 else
     warn "Pipeline completed but report was not generated."
     warn "Check the Results directory for any output files and error messages."

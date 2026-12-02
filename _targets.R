@@ -38,6 +38,10 @@ if (!dir.exists("Results")) {
   dir.create("Results")
 }
 
+if (!dir.exists("Predictions")) {
+  dir.create("Predictions")
+}
+
 if (!dir.exists("rmarkdown")) {
   dir.create("rmarkdown")
 }
@@ -193,6 +197,40 @@ list(
         )
     },
     description = "Summarize LPA predictions by ID with confidence intervals"
+  ),
+
+  ## Participant-Level Predictions ------------------------------------------
+  # Written to Predictions/, not Results/, so participant-level data are not
+  # included in lpa_validation_results.zip, which is shared with the study
+  # coordinators. Covers every genotyped participant, with or without a
+  # measured Lp(a), for use in downstream analyses such as a PheWAS.
+  tar_file(
+    lpa_predictions_csv,
+    {
+      dir.create("Predictions", showWarnings = FALSE)
+      file_path <- "Predictions/lpa_predictions.csv"
+
+      ancestry <- lpa_measured %>%
+        transmute(ID = as.character(ID), GIA) %>%
+        distinct(ID, .keep_all = TRUE)
+
+      lpa_pred_summary %>%
+        mutate(ID = as.character(ID)) %>%
+        left_join(ancestry, by = "ID") %>%
+        transmute(
+          ID,
+          GIA,
+          lpa_pred_nm,
+          lpa_pred_se,
+          lpa_pred_lci95,
+          lpa_pred_uci95,
+          lpa_pred_gt125 = lpa_pred_nm > 125
+        ) %>%
+        write.csv(file_path, row.names = FALSE, na = "")
+
+      file_path
+    },
+    description = "Save predicted Lp(a) for every genotyped participant to Predictions/lpa_predictions.csv"
   ),
 
   ## Combine Predicted and Measured Values ----------------------------------

@@ -161,13 +161,13 @@ singularity remote login --username github_username oras://ghcr.io/mglev1n/lpa-v
 ```bash
 # Download a pinned release of the container (one-time setup)
 # Use the version specified by the study coordinators; see "Container Versions" below
-singularity pull oras://ghcr.io/mglev1n/lpa-validation-singularity:0.3.1
+singularity pull oras://ghcr.io/mglev1n/lpa-validation-singularity:0.4.0
 
 # Run the pipeline
-singularity run --pwd /work -B $(pwd):/work lpa-validation-singularity_0.3.1.sif
+singularity run --pwd /work -B $(pwd):/work lpa-validation-singularity_0.4.0.sif
 
 # Confirm which version you ran
-singularity run lpa-validation-singularity_0.3.1.sif --version
+singularity run lpa-validation-singularity_0.4.0.sif --version
 ```
 
 **For HPC clusters with job schedulers:**
@@ -175,7 +175,7 @@ singularity run lpa-validation-singularity_0.3.1.sif --version
 # Example LSF submission (4 cores, 16 GB memory)
 bsub -n 4 -M 16000 -R "rusage[mem=16000]" \
   "module load singularity; \
-   singularity run --pwd /work -B $(pwd):/work lpa-validation-singularity_0.3.1.sif"
+   singularity run --pwd /work -B $(pwd):/work lpa-validation-singularity_0.4.0.sif"
 ```
 
 **Troubleshooting tips:**
@@ -189,7 +189,7 @@ bsub -n 4 -M 16000 -R "rusage[mem=16000]" \
 cd /path/to/lpa-validation-project
 
 # Run the pipeline
-docker run --rm -v $(pwd):/work ghcr.io/mglev1n/lpa-validation:0.3.1
+docker run --rm -v $(pwd):/work ghcr.io/mglev1n/lpa-validation:0.4.0
 ```
 
 ### Container Versions
@@ -198,13 +198,13 @@ Each container build is published under several tags. Use a release tag so that 
 
 | Tag | Example | Meaning |
 |-----|---------|---------|
-| Release | `0.3.1` | Fixed release, built from a `v0.3.1` Git tag. Recommended. |
+| Release | `0.4.0` | Fixed release, built from a `v0.4.0` Git tag. Recommended. |
 | Commit | `sha-1a2b3c4` | Fixed build of one Git commit, including untagged commits on `main`. |
 | `latest` | `latest` | Most recent build. Changes whenever `main` is updated; not recommended for multi-site analyses. |
 
 The Docker image (`ghcr.io/mglev1n/lpa-validation`) and the Singularity image (`ghcr.io/mglev1n/lpa-validation-singularity`) use the same tags. `--version` prints the version and Git commit of the container you are running. Release builds report the release number; builds of untagged commits report `dev-<commit>`.
 
-Maintainers publish a release by pushing a Git tag: `git tag v0.3.1 && git push origin v0.3.1`. The Docker workflow builds the image, and the Singularity workflow then converts it and attaches the `.sif` file to a GitHub release.
+Maintainers publish a release by pushing a Git tag: `git tag v0.4.0 && git push origin v0.4.0`. The Docker workflow builds the image, and the Singularity workflow then converts it and attaches the `.sif` file to a GitHub release.
 
 ### Genotype Preprocessing Only
 
@@ -212,10 +212,10 @@ The `--preprocess-only` flag runs only the genotype preprocessing step: chromoso
 
 ```bash
 # Singularity/Apptainer
-singularity run --pwd /work -B $(pwd):/work lpa-validation-singularity_0.3.1.sif --preprocess-only
+singularity run --pwd /work -B $(pwd):/work lpa-validation-singularity_0.4.0.sif --preprocess-only
 
 # Docker
-docker run --rm -v $(pwd):/work ghcr.io/mglev1n/lpa-validation:0.3.1 --preprocess-only
+docker run --rm -v $(pwd):/work ghcr.io/mglev1n/lpa-validation:0.4.0 --preprocess-only
 
 # Local installation
 Rscript -e 'targets::tar_make(names = c(genotypes_clean, genotypes_quality_files))'
@@ -283,6 +283,21 @@ All results are saved to the `Results/` directory:
 
 ### Archive
 - `lpa_validation_results.zip` - All results (plots/tables) in a single downloadable archive
+
+### Participant-Level Predictions
+
+- `Predictions/lpa_predictions.csv` - predicted Lp(a) for every genotyped participant who passed genotype QC, with or without a measured Lp(a), for use in downstream analyses such as a PheWAS
+
+> [!IMPORTANT]
+> This file contains individual-level data. It is written outside `Results/` and is **not** included in `lpa_validation_results.zip`, so it stays at your site. Do not send it to the study coordinators with the results archive.
+
+Columns:
+- `ID`: Sample identifier from the VCF
+- `GIA`: Genetic ancestry group from `measured.csv` (empty if the participant is not in `measured.csv`)
+- `lpa_pred_nm`: Predicted Lp(a) (nmol/L), the sum of the two haplotype predictions
+- `lpa_pred_se`: Uncertainty of the prediction (nmol/L), combining the two haplotype standard deviations
+- `lpa_pred_lci95`, `lpa_pred_uci95`: Lower and upper bounds of the 95% interval (prediction ± 1.96 × `lpa_pred_se`)
+- `lpa_pred_gt125`: `TRUE` if predicted Lp(a) is above 125 nmol/L
 
 
 ## License

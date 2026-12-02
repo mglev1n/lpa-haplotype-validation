@@ -6,6 +6,7 @@ _targets/
 lpa_validation_results.zip
 lpa-haplotype-validation.Rproj
 Results/
+Predictions/
 .Rprofile
 input/
 rmarkdown/lpa_validation_report.html
